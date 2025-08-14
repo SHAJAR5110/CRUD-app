@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management CRUD App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            height: 80px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .tasks-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .tasks-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .tasks-header h2 {
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .filters {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .task-list {
+            padding: 0;
+        }
+
+        .task-item {
+            padding: 20px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .task-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .task-priority {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .priority-low {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .task-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .task-date {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .task-meta {
+                flex-direction: column;
+                align-items: start;
+            }
+
+            .task-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Task Management System</h1>
+            <p>Complete CRUD Application with Create, Read, Update & Delete Operations</p>
+        </div>
+
+        <div class="content">
+            <!-- Create Task Form -->
+            <div class="form-section">
+                <h2>📝 Create New Task</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title *</label>
+                        <input type="text" id="taskTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        ➕ Add Task
+                    </button>
+                    <button type="button" id="cancelEdit" class="btn btn-secondary" style="display: none;">
+                        ❌ Cancel Edit
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tasks Display -->
+            <div class="tasks-section">
+                <div class="tasks-header">
+                    <h2>📋 Your Tasks</h2>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="totalTasks">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="highPriorityTasks">0</div>
+                            <div class="stat-label">High Priority</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="upcomingTasks">0</div>
+                            <div class="stat-label">This Week</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <label for="filterPriority">Filter by Priority:</label>
+                    <select id="filterPriority">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    
+                    <label for="sortBy">Sort by:</label>
+                    <select id="sortBy">
+                        <option value="created">Date Created</option>
+                        <option value="priority">Priority</option>
+                        <option value="title">Title</option>
+                        <option value="dueDate">Due Date</option>
+                    </select>
+
+                    <button class="btn btn-secondary btn-small" id="clearAll">
+                        🗑️ Clear All Tasks
+                    </button>
+                </div>
+
+                <div class="task-list" id="taskList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.41-1.41L12 14.17l6.59-6.59L20 9l-8 8z"/>
+                        </svg>
+                        <h3>No tasks yet!</h3>
+                        <p>Create your first task using the form above</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Edit Task</h3>
+                <button class="close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editTaskForm">
+                    <div class="form-group">
+                        <label for="editTaskTitle">Task Title *</label>
+                        <input type="text" id="editTaskTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskDescription">Description</label>
+                        <textarea id="editTaskDescription"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskPriority">Priority</label>
+                        <select id="editTaskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskDueDate">Due Date</label>
+                        <input type="date" id="editTaskDueDate">
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        💾 Update Task
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelModalEdit">
+                        ❌ Cancel
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TaskManager {
+            constructor() {
+                this.tasks = this.loadTasks();
+                this.currentEditId = null;
+                this.initializeEventListeners();
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            // CREATE Operation
+            createTask(taskData) {
+                const task = {
+                    id: Date.now().toString(),
+                    title: taskData.title,
+                    description: taskData.description || '',
+                    priority: taskData.priority,
+                    dueDate: taskData.dueDate || null,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.tasks.unshift(task);
+                this.saveTasks();
+                this.renderTasks();
+                this.updateStats();
+                this.showNotification('Task created successfully!', 'success');
+                return task;
+            }
+
+            // READ Operations
+            getAllTasks() {
+                return this.tasks;
+            }
+
+            getTaskById(id) {
+                return this.tasks.find(task => task.id === id);
+            }
+
+            getFilteredTasks() {
+                const filterPriority = document.getElementById('filterPriority').value;
+                const sortBy = document.getElementById('sortBy').value;
+                
+                let filtered = this.tasks;
+                
+                // Filter by priority
+                if (filterPriority !== 'all') {
+                    filtered = filtered.filter(task => task.priority === filterPriority);
+                }
+                
+                // Sort tasks
+                filtered.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'priority':
+                            const priorityOrder = { 'high': 3, 'medium': 2, 'low': 1 };
+                            return priorityOrder[b.priority] - priorityOrder[a.priority];
+                        case 'title':
+                            return a.title.localeCompare(b.title);
+                        case 'dueDate':
+                            if (!a.dueDate && !b.dueDate) return 0;
+                            if (!a.dueDate) return 1;
+                            if (!b.dueDate) return -1;
+                            return new Date(a.dueDate) - new Date(b.dueDate);
+                        case 'created':
+                        default:
+                            return new Date(b.createdAt) - new Date(a.createdAt);
+                    }
+                });
+                
+                return filtered;
+            }
+
+            // UPDATE Operation
+            updateTask(id, taskData) {
+                const taskIndex = this.tasks.findIndex(task => task.id === id);
+                if (taskIndex === -1) return null;
+                
+                this.tasks[taskIndex] = {
+                    ...this.tasks[taskIndex],
+                    title: taskData.title,
+                    description: taskData.description || '',
+                    priority: taskData.priority,
+                    dueDate: taskData.dueDate || null,
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.saveTasks();
+                this.renderTasks();
+                this.updateStats();
+                this.showNotification('Task updated successfully!', 'success');
+                return this.tasks[taskIndex];
+            }
+
+            // DELETE Operation
+            deleteTask(id) {
+                const taskIndex = this.tasks.findIndex(task => task.id === id);
+                if (taskIndex === -1) return false;
+                
+                const deletedTask = this.tasks.splice(taskIndex, 1)[0];
+                this.saveTasks();
+                this.renderTasks();
+                this.updateStats();
+                this.showNotification('Task deleted successfully!', 'success');
+                return deletedTask;
+            }
+
+            deleteAllTasks() {
+                if (this.tasks.length === 0) return;
+                
+                if (confirm('Are you sure you want to delete all tasks? This action cannot be undone.')) {
+                    this.tasks = [];
+                    this.saveTasks();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.showNotification('All tasks deleted successfully!', 'success');
+                }
+            }
+
+            // Storage operations
+            saveTasks() {
+                try {
+                    // In a real application, this would be an API call
+                    // For demo purposes, we'll use a simple in-memory storage
+                    this.localStorage = this.tasks;
+                } catch (error) {
+                    console.error('Error saving tasks:', error);
+                }
+            }
+
+            loadTasks() {
+                try {
+                    // In a real application, this would be an API call
+                    // For demo purposes, we'll return sample data
+                    return this.localStorage || [
+                        {
+                            id: '1',
+                            title: 'Complete CRUD App Tutorial',
+                            description: 'Build a full-featured task management system with Create, Read, Update, and Delete operations.',
+                            priority: 'high',
+                            dueDate: '2025-08-14',
+                            createdAt: new Date(Date.now() - 86400000).toISOString(),
+                            updatedAt: new Date(Date.now() - 86400000).toISOString()
+                        },
+                        {
+                            id: '2',
+                            title: 'Learn PHP & MySQL',
+                            description: 'Study backend development fundamentals including database design and server-side programming.',
+                            priority: 'medium',
+                            dueDate: '2025-08-20',
+                            createdAt: new Date(Date.now() - 172800000).toISOString(),
+                            updatedAt: new Date(Date.now() - 172800000).toISOString()
+                        }
+                    ];
+                } catch (error) {
+                    console.error('Error loading tasks:', error);
+                    return [];
+                }
+            }
+
+            // UI Methods
+            renderTasks() {
+                const taskList = document.getElementById('taskList');
+                const tasks = this.getFilteredTasks();
+                
+                if (tasks.length === 0) {
+                    taskList.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.41-1.41L12 14.17l6.59-6.59L20 9l-8 8z"/>
+                            </svg>
+                            <h3>No tasks found!</h3>
+                            <p>Try adjusting your filters or create a new task</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                taskList.innerHTML = tasks.map(task => this.renderTaskItem(task)).join('');
+            }
+
+            renderTaskItem(task) {
+                const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No due date';
+                const createdDate = new Date(task.createdAt).toLocaleDateString();
+                
+                return `
+                    <div class="task-item">
+                        <div class="task-header">
+                            <div class="task-title">${this.escapeHtml(task.title)}</div>
+                            <span class="task-priority priority-${task.priority}">
+                                ${task.priority.toUpperCase()}
+                            </span>
+                        </div>
+                        ${task.description ? `<div class="task-description">${this.escapeHtml(task.description)}</div>` : ''}
+                        <div class="task-meta">
+                            <div class="task-date">
+                                📅 Created: ${createdDate} | Due: ${dueDate}
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn btn-success btn-small" onclick="taskManager.editTask('${task.id}')">
+                                    ✏️ Edit
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="taskManager.confirmDeleteTask('${task.id}')">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateStats() {
+                const totalTasks = this.tasks.length;
+                const highPriorityTasks = this.tasks.filter(task => task.priority === 'high').length;
+                
+                // Calculate upcoming tasks (this week)
+                const oneWeekFromNow = new Date();
+                oneWeekFromNow.setDate(oneWeekFromNow.getDate() + 7);
+                const upcomingTasks = this.tasks.filter(task => {
+                    if (!task.dueDate) return false;
+                    const dueDate = new Date(task.dueDate);
+                    const now = new Date();
+                    return dueDate >= now && dueDate <= oneWeekFromNow;
+                }).length;
+                
+                document.getElementById('totalTasks').textContent = totalTasks;
+                document.getElementById('highPriorityTasks').textContent = highPriorityTasks;
+                document.getElementById('upcomingTasks').textContent = upcomingTasks;
+            }
+
+            // Event handlers
+            initializeEventListeners() {
+                // Create task form
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleTaskSubmit();
+                });
+
+                // Edit task form
+                document.getElementById('editTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleEditSubmit();
+                });
+
+                // Filter and sort changes
+                document.getElementById('filterPriority').addEventListener('change', () => {
+                    this.renderTasks();
+                });
+
+                document.getElementById('sortBy').addEventListener('change', () => {
+                    this.renderTasks();
+                });
+
+                // Clear all button
+                document.getElementById('clearAll').addEventListener('click', () => {
+                    this.deleteAllTasks();
+                });
+
+                // Modal controls
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    this.closeEditModal();
+                });
+
+                document.getElementById('cancelModalEdit').addEventListener('click', () => {
+                    this.closeEditModal();
+                });
+
+                document.getElementById('cancelEdit').addEventListener('click', () => {
+                    this.cancelEdit();
+                });
+
+                // Close modal when clicking outside
+                document.getElementById('editModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'editModal') {
+                        this.closeEditModal();
+                    }
+                });
+            }
+
+            handleTaskSubmit() {
+                const formData = {
+                    title: document.getElementById('taskTitle').value.trim(),
+                    description: document.getElementById('taskDescription').value.trim(),
+                    priority: document.getElementById('taskPriority').value,
+                    dueDate: document.getElementById('taskDueDate').value
+                };
+
+                if (!formData.title) {
+                    this.showNotification('Please enter a task title!', 'error');
+                    return;
+                }
+
+                if (this.currentEditId) {
+                    // Update existing task
+                    this.updateTask(this.currentEditId, formData);
+                    this.cancelEdit();
+                } else {
+                    // Create new task
+                    this.createTask(formData);
+                }
+
+                // Reset form
+                document.getElementById('taskForm').reset();
+            }
+
+            handleEditSubmit() {
+                const formData = {
+                    title: document.getElementById('editTaskTitle').value.trim(),
+                    description: document.getElementById('editTaskDescription').value.trim(),
+                    priority: document.getElementById('editTaskPriority').value,
+                    dueDate: document.getElementById('editTaskDueDate').value
+                };
+
+                if (!formData.title) {
+                    this.showNotification('Please enter a task title!', 'error');
+                    return;
+                }
+
+                this.updateTask(this.currentEditId, formData);
+                this.closeEditModal();
+            }
+
+            editTask(id) {
+                const task = this.getTaskById(id);
+                if (!task) return;
+
+                // Open modal with task data
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description;
+                document.getElementById('editTaskPriority').value = task.priority;
+                document.getElementById('editTaskDueDate').value = task.dueDate || '';
+                
+                this.currentEditId = id;
+                document.getElementById('editModal').style.display = 'block';
+            }
+
+            closeEditModal() {
+                document.getElementById('editModal').style.display = 'none';
+                this.currentEditId = null;
+            }
+
+            cancelEdit() {
+                this.currentEditId = null;
+                document.getElementById('cancelEdit').style.display = 'none';
+                document.getElementById('taskForm').querySelector('button[type="submit"]').textContent = '➕ Add Task';
+            }
+
+            confirmDeleteTask(id) {
+                const task = this.getTaskById(id);
+                if (!task) return;
+                
+                if (confirm(`Are you sure you want to delete "${task.title}"? This action cannot be undone.`)) {
+                    this.deleteTask(id);
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: 600;
+                    z-index: 1001;
+                    animation: slideInRight 0.3s ease;
+                    max-width: 300px;
+                `;
+                
+                // Set color based on type
+                switch (type) {
+                    case 'success':
+                        notification.style.background = '#28a745';
+                        break;
+                    case 'error':
+                        notification.style.background = '#dc3545';
+                        break;
+                    default:
+                        notification.style.background = '#17a2b8';
+                        break;
+                }
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                // Auto remove after 3 seconds
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Add notification animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the application
+        let taskManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            taskManager = new TaskManager();
+        });
+    </script>
+</body>
+</html>
